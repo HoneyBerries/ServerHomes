@@ -25,10 +25,10 @@ Homes live in `plugins/ServerHomes/homes.db`. The SQLite driver is bundled in th
 
 ## Build
 
-Requires JDK 25 and Maven:
+Requires JDK 25. The Gradle wrapper is included:
 
 ```
-mvn package
+./gradlew build
 ```
 
-The jar is written to `target/ServerHomes-<version>.jar`.
+The jar is written to `build/libs/ServerHomes-<version>.jar`. The version comes from `plugin_version` in `gradle.properties`.

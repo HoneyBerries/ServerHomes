@@ -1,5 +1,7 @@
 # Build output
-target/
+build/
+.gradle/
+run/
 
 # IDE
 .idea/
