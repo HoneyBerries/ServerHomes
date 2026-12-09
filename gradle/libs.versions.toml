@@ -1,8 +1,8 @@
 [versions]
 minecraft = "26.3"
-paper = "26.3.build.246-stable"
-sqlite = "3.49.1.0"
-junit = "5.11.4"
+paper = "26.3.build.273-stable"
+sqlite = "3.55.0.0"
+junit = "6.1.3"
 shadow = "9.6.1"
 run-paper = "3.1.0"
 
