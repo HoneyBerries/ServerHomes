@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: gradle/actions/wrapper-validation@v6
+
       - name: Check Modrinth publishing is configured
         id: configured
         run: |
@@ -38,12 +40,12 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+          cache: 'gradle'
 
-      - name: Read version from pom.xml
+      - name: Read version from gradle.properties
         id: version_info
         run: |
-          VERSION=$(mvn -B -q -DforceStdout help:evaluate -Dexpression=project.version)
+          VERSION=$(grep '^plugin_version=' gradle.properties | cut -d= -f2)
           case "$VERSION" in
             *alpha*) TYPE=alpha ;;
             *beta*)  TYPE=beta ;;
@@ -68,9 +70,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version_info.outputs.version }}
 
+      - name: Make Gradle wrapper executable
+        if: steps.check_release.outputs.exists == 'false'
+        run: chmod +x gradlew
+
       - name: Build
         if: steps.check_release.outputs.exists == 'false'
-        run: mvn -B clean package
+        run: ./gradlew clean build
 
       - name: Publish to Modrinth
         if: steps.configured.outputs.ready == 'true' && steps.check_release.outputs.exists == 'false'
@@ -82,7 +88,7 @@ jobs:
           name: ServerHomes ${{ steps.version_info.outputs.version }}
           version: ${{ steps.version_info.outputs.version }}
 
-          files: target/ServerHomes-${{ steps.version_info.outputs.version }}.jar
+          files: build/libs/ServerHomes-${{ steps.version_info.outputs.version }}.jar
 
           game-versions: ${{ env.MINECRAFT_VERSION }}
           loaders: |
@@ -96,7 +102,7 @@ jobs:
       - name: Create GitHub release
         if: steps.check_release.outputs.exists == 'false'
         run: |
-          gh release create "v$VERSION" "target/ServerHomes-$VERSION.jar" --title "Release $VERSION" --generate-notes
+          gh release create "v$VERSION" "build/libs/ServerHomes-$VERSION.jar" --title "Release $VERSION" --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version_info.outputs.version }}
